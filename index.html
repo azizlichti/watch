@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FS—60P gold watch</title>
+<meta name="description" content="A scroll-driven 3D product site for a gold wristwatch. The watch comes apart into layers on a dark screen, reassembles on white, then turns to show its profile, strap, a pure gold scene, a spec list and four colour options. Similar to luxury watch launch pages built with Three.js.">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#e8e8e6;color-scheme:light;color:#111;font-family:'Inter',system-ui,sans-serif;overflow-x:hidden}
+  #bgcolor{position:fixed;inset:0;z-index:0;background:#e8e8e6}
+  #bgshade{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 55% at 88% 12%,rgba(0,0,0,.13),transparent 70%),
+      radial-gradient(ellipse 55% 50% at 8% 95%,rgba(0,0,0,.10),transparent 70%)}
+  #ghosts{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  #gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:block;pointer-events:none}
+  #ui{position:fixed;inset:0;z-index:3;pointer-events:none}
+  #scroll{height:800vh;position:relative}
+
+  .ghost,.sec{position:absolute;opacity:0;will-change:opacity,transform}
+  .ghost{font-family:'Michroma',sans-serif;text-transform:uppercase;line-height:.92;white-space:nowrap;letter-spacing:-.02em}
+  .g0{left:50%;top:50%;margin:-1.1em 0 0 -3.6em;font-size:clamp(34px,9vw,150px);color:rgba(255,255,255,.9);width:7.2em;text-align:center;white-space:normal;line-height:1}
+  .g1{left:5vw;top:11vh;font-size:clamp(46px,14vw,230px);color:#0e0e0e}
+  .g1b{right:5vw;top:calc(11vh + clamp(46px,14vw,230px)*.95);font-size:clamp(26px,7.2vw,118px);color:#0e0e0e;text-align:right}
+  .g5{left:50%;top:50%;width:100%;text-align:center;font-size:clamp(60px,21vw,360px);color:rgba(255,255,255,.55);transform:translate(-50%,-50%)}
+  .g7{left:50%;top:46%;width:100%;text-align:center;font-size:clamp(70px,24vw,400px);color:#0e0e0e;transform:translate(-50%,-50%)}
+
+  .sec{font-size:13px;line-height:1.55}
+  .sec h2{font-family:'Michroma',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(22px,3.4vw,46px);line-height:1.12}
+  .sec p{font-size:11px;letter-spacing:.02em;color:#444;max-width:300px;margin-top:14px}
+  .center{left:0;right:0;top:11vh;text-align:center}
+  .center p{margin-left:auto;margin-right:auto}
+  .s0{left:5vw;top:13vh;color:#fff}.s0 p{color:#bbb}
+  .s0 .big{position:fixed;right:5vw;bottom:6vh;font-family:'Michroma',sans-serif;font-size:clamp(40px,7vw,100px);color:#fff}
+  .s1{left:5vw;bottom:9vh;max-width:280px}
+  .s5{left:5vw;bottom:10vh}
+  .s5 svg{position:absolute;left:34vw;top:-70vh;width:30vw;height:60vh;overflow:visible}
+  .s6{left:5vw;top:50%;transform:translateY(-50%)}
+  .s6 h2{font-size:clamp(30px,6.4vw,100px);line-height:1}
+  .s6 h2 span{color:#bbb;display:block}
+  .specs{margin-top:34px;width:min(420px,70vw);list-style:none}
+  .specs li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.14);font-size:12px;letter-spacing:.04em}
+  .specs li b{font-weight:500}.specs li i{font-style:normal;color:#777}
+  .s7{left:0;right:0;bottom:8vh;display:flex;justify-content:space-around;padding:0 4vw;text-align:center}
+  .s7 span{font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+
+  #nav{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw;pointer-events:none;mix-blend-mode:difference;color:#fff}
+  #nav b{font-family:'Michroma',sans-serif;font-weight:400;font-size:15px;letter-spacing:.06em}
+  #nav small{font-size:10px;letter-spacing:.25em;text-transform:uppercase}
+  #dots{position:fixed;z-index:5;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;mix-blend-mode:difference}
+  #dots button{width:7px;height:7px;border-radius:50%;border:1px solid #fff;background:transparent;cursor:pointer;padding:0;transition:.3s}
+  #dots button.on{background:#fff;transform:scale(1.4)}
+  #hint{position:fixed;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);font-size:10px;letter-spacing:.3em;text-transform:uppercase;mix-blend-mode:difference;color:#fff;transition:opacity .4s}
+  #loader{position:fixed;inset:0;z-index:20;background:#070707;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-family:'Michroma',sans-serif;letter-spacing:.2em;transition:opacity .9s .2s}
+  #loader.done{opacity:0;pointer-events:none}
+
+  #loader small{font-family:Inter,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  #credit{position:fixed;z-index:5;left:16px;bottom:10px;font-size:9px;letter-spacing:.04em;color:#555;max-width:55vw;line-height:1.4}
+  #credit a{color:inherit}
+  @media (max-width:700px){
+    .s5 svg{display:none}
+    .sec p{max-width:240px}
+    .s1{bottom:12vh}
+    .specs li{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div id="loader"><span>FS—60P</span><small id="lp">Loading 0%</small></div>
+<div id="bgcolor"></div><div id="bgshade"></div>
+
+<div id="ghosts">
+  <div class="ghost g0" data-i="0">Automatic<br>Movement</div>
+  <div class="ghost g1" data-i="1">FS—60P</div>
+  <div class="ghost g1b" data-i="1">The<br>Timeless</div>
+  <div class="ghost g5" data-i="5">Pure<br>Gold</div>
+  <div class="ghost g7" data-i="7">FS 60P</div>
+</div>
+
+<canvas id="gl"></canvas>
+
+<div id="ui">
+  <div class="sec s0" data-i="0">
+    <h2>Mechanical<br>Heart</h2>
+    <p>Every part is machined, polished and assembled by hand. Scroll to watch the movement come together.</p>
+    <div class="big">42'</div>
+  </div>
+
+  <div class="sec s1" data-i="1">
+    <h2>Automatic · 60 mm</h2>
+    <p>A self-winding chronometer cased in solid gold. Made to be worn for a lifetime and handed down after it.</p>
+  </div>
+
+  <div class="sec center" data-i="2">
+    <h2>Elegant<br>Contours</h2>
+    <p>The subtly curved dial and bevelled edges highlight the craftsmanship and create a refined visual depth.</p>
+  </div>
+
+  <div class="sec center" data-i="3">
+    <h2>Slim<br>Profile</h2>
+    <p>The side view highlights the sleek, refined silhouette of the case, with gently curved edges and a perfectly polished finish.</p>
+  </div>
+
+  <div class="sec center" data-i="4">
+    <h2>Strap</h2>
+    <p>Black leather with a polished gold buckle. Soft against the wrist, strong enough for every day.</p>
+  </div>
+
+  <div class="sec s5" data-i="5">
+    <p style="margin:0;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:#7a6a3c">Pure Gold · 18K</p>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M5 95 Q 20 5 95 8" fill="none" stroke="#3a3322" stroke-width=".35" vector-effect="non-scaling-stroke"/></svg>
+  </div>
+
+  <div class="sec s6" data-i="6">
+    <h2><span>Model</span>146GR</h2>
+    <ul class="specs">
+      <li><b>Buckle</b><i>Folding · 18K</i><i>9 g</i></li>
+      <li><b>Crown</b><i>Screw-down</i><i>2 g</i></li>
+      <li><b>Caseback</b><i>Sapphire</i><i>14 g</i></li>
+      <li><b>Movement</b><i>Calibre 60</i><i>26 g</i></li>
+    </ul>
+  </div>
+
+  <div class="sec s7" data-i="7">
+    <span>Silver</span><span>Black</span><span>Gold</span><span>Copper</span>
+  </div>
+</div>
+
+<div id="nav"><b>FS—60P</b><small>Automatic Chronometer</small></div>
+<div id="dots"></div>
+<div id="hint">Scroll</div>
+<div id="scroll"></div>
+
+<div id="credit">3D model "Golden watch" by <a href="https://sketchfab.com/3d-models/golden-watch-2e53321ad51c41c2b16055437e544d10" target="_blank" rel="noopener">Mehdi Belhous</a>, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY-4.0</a></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(function(){
+  var canvas=document.getElementById('gl');
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.0;
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(32,1,0.1,100);
+
+  /* إضاءة استوديو لانعكاسات الذهب */
+  (function(){
+    var es=new THREE.Scene();
+    es.add(new THREE.Mesh(new THREE.BoxGeometry(40,40,40),new THREE.MeshBasicMaterial({color:new THREE.Color(0.10,0.10,0.11),side:THREE.BackSide})));
+    function panel(w,h,x,y,z,hex,k){
+      var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(hex).multiplyScalar(k),side:THREE.DoubleSide}));
+      m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m);
+    }
+    panel(18,7,0,13,3,0xffffff,9);panel(3,16,-11,2,6,0xffffff,6);panel(3,16,11,2,6,0xfff1dc,5);
+    panel(20,4,0,-9,8,0xffd9a0,2.6);panel(12,12,0,3,-13,0xffffff,3);panel(10,2.5,0,5,13,0xffffff,4);
+    var pm=new THREE.PMREMGenerator(renderer);
+    scene.environment=pm.fromScene(es,0.02).texture;pm.dispose();
+  })();
+
+  /* ---------- أدوات التعامل مع الموديل ---------- */
+  var AXY=new THREE.Vector3(0,1,0),qy=new THREE.Quaternion();
+  function norm(s){return s.replace(/[^A-Za-z0-9]/g,'');}
+  function find(root,name){var t=norm(name),f=null;root.traverse(function(o){if(!f&&norm(o.name)===t)f=o;});return f;}
+  // مسافات التفكيك على محور وجه الساعة (وحدات الإطار)
+  var EX=[['Floor_36',.35],['Hours_21',.85],['Minutes_26',.95],['Seconds.002_33',1.05],['Top bezel_43',1.55],['Glass_37',2.3],['Bottom cover_0',-1.3]];
+  // اتجاه رأس كل عقرب في الموديل الأصلي (x,z)
+  var HB={'Hours_21':[-0.56,0.80],'Minutes_26':[-0.80,-1.34],'Seconds.002_33':[1.15,1.36]};
+
+  function rig(inner){
+    var wrap=new THREE.Group(),orient=new THREE.Group();
+    // الموديل: الوجه +Y، الرقم 12 عند -X، التاج عند -Z  ->  الوجه نحو الكاميرا، 12 للأعلى، التاج لليمين
+    orient.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,-1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0)));
+    orient.scale.setScalar(.45);
+    orient.add(inner);wrap.add(orient);
+    var R={root:wrap,parts:[],hands:{},strap:null};
+    EX.forEach(function(e){var n=find(inner,e[0]);if(n)R.parts.push({n:n,y:n.position.y,d:e[1]});});
+    for(var k in HB){var n=find(inner,k);if(n)R.hands[k]={n:n,q0:n.quaternion.clone(),phi:Math.atan2(HB[k][1],HB[k][0])};}
+    var s=find(inner,'Simple deform_41');if(s)R.strap={n:s,s0:s.scale.clone()};
+    return R;
+  }
+  function setHand(h,a){ // a: زاوية الساعة بالراديان مع عقارب الساعة من الرقم 12
+    if(!h)return;
+    var phiT=Math.atan2(-Math.sin(a),-Math.cos(a));
+    qy.setFromAxisAngle(AXY,h.phi-phiT);
+    h.n.quaternion.copy(h.q0).premultiply(qy);
+  }
+  function explode(R,ex){
+    for(var i=0;i<R.parts.length;i++)R.parts[i].n.position.y=R.parts[i].y+R.parts[i].d*ex;
+    if(R.strap){var f=Math.max(0,1-ex*1.25);R.strap.n.scale.copy(R.strap.s0).multiplyScalar(Math.max(f,.0001));R.strap.n.visible=f>.02;}
+  }
+  var variants={};
+  function recolor(root,key,rgb,dark){
+    root.traverse(function(o){
+      if(!o.isMesh||!o.material)return;
+      var m=o.material,nm=m.name||'';
+      if(!/gold|^Logo$/i.test(nm))return;
+      var id=key+nm;
+      if(!variants[id]){var c=m.clone();var k=/dark/i.test(nm)?.55:1;c.color.setRGB(rgb[0]*k,rgb[1]*k,rgb[2]*k);variants[id]=c;}
+      o.material=variants[id];
+    });
+  }
+
+  var hero=null,lineup=[],ready=false;
+  var COLORS=[[.80,.80,.84],[.02,.02,.022],null,[.62,.22,.10]]; // فضي، أسود، ذهبي (الأصلي)، نحاسي
+  function onModel(gltf){
+    var base=gltf.scene;
+    base.traverse(function(o){
+      if(!o.isMesh)return;
+      var m=o.material;if(!m)return;
+      m.envMapIntensity=1.25;
+      if(m.name==='Material'){m.transparent=true;m.opacity=.12;m.metalness=0;m.roughness=0;m.depthWrite=false;m.color.setRGB(1,1,1);m.envMapIntensity=1.6;o.renderOrder=5;}
+    });
+    var clones=[];
+    for(var i=0;i<4;i++)clones.push(base.clone(true));
+    hero=rig(base);scene.add(hero.root);
+    for(i=0;i<4;i++){
+      if(COLORS[i])recolor(clones[i],'c'+i,COLORS[i]);
+      var r=rig(clones[i]);r.root.visible=false;scene.add(r.root);lineup.push(r);
+    }
+    ready=true;
+  }
+  function fail(){var p=document.getElementById('lp');if(p)p.textContent='Could not load the model';}
+  var got=0;
+  var lp=document.getElementById('lp');
+  new THREE.GLTFLoader().load('model.glb',onModel,function(e){
+    if(lp&&e.total)lp.textContent='Loading '+Math.round(e.loaded/e.total*100)+'%';
+  },fail);
+
+  /* ---------- جسيمات المشهد الداكن ---------- */
+  var pc=4200,pp=new Float32Array(pc*3);
+  for(var i=0;i<pc;i++){
+    var r=i%7,t=Math.random();
+    pp[i*3]=(t-.5)*18+(Math.random()-.5)*.25;
+    pp[i*3+1]=Math.sin(t*6+r)*1.7+Math.cos(t*3+r*2)*.9+(Math.random()-.5)*.35;
+    pp[i*3+2]=Math.cos(t*5+r*1.3)*2.2-2.5+(Math.random()-.5)*.35;
+  }
+  var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  var pm2=new THREE.PointsMaterial({size:.03,color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+  var points=new THREE.Points(pg,pm2);scene.add(points);
+
+  /* ---------- مفاتيح الحركة لكل قسم ---------- */
+  var K=[
+    {bg:[8,8,9],      cam:[0,.4,10], look:[0,0,0],  rot:[.3,-1.15,0],   pos:[0,0,0],     sc:.95,ex:1,pt:1,ln:0},
+    {bg:[232,232,230],cam:[0,0,8.6], look:[0,0,0],  rot:[0,0,0],        pos:[0,0,0],     sc:1,  ex:0,pt:0,ln:0},
+    {bg:[236,236,234],cam:[0,0,6.4], look:[0,-.7,0],rot:[-.2,.35,0],    pos:[0,-1.35,0], sc:1.75,ex:0,pt:0,ln:0},
+    {bg:[238,238,236],cam:[0,0,7.5], look:[0,0,0],  rot:[.1,-1.45,0],   pos:[0,-1.0,-1.2],sc:1.7,ex:0,pt:0,ln:0},
+    {bg:[226,226,224],cam:[0,0,6],   look:[0,0,0],  rot:[-.95,0,1.5708],pos:[3.6,-.2,0],  sc:2,  ex:0,pt:0,ln:0},
+    {bg:[232,214,162],cam:[0,0,8.6], look:[0,0,0],  rot:[.15,-.7,.3],   pos:[.3,0,0],    sc:1.4,ex:0,pt:0,ln:0},
+    {bg:[247,247,246],cam:[0,0,8.8], look:[0,0,0],  rot:[.2,.8,-.12],   pos:[3.0,0,0],   sc:1.15,ex:0,pt:0,ln:0},
+    {bg:[240,240,238],cam:[0,0,9],   look:[0,0,0],  rot:[0,0,0],        pos:[0,0,0],     sc:1,  ex:0,pt:0,ln:1}
+  ];
+  var N=K.length;
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function ease(t){return t*t*(3-2*t);}
+  function sample(s){
+    var i=Math.max(0,Math.min(Math.floor(s),N-2)),t=ease(Math.max(0,Math.min(s-i,1))),A=K[i],B=K[i+1],o={};
+    for(var k in A){
+      if(Array.isArray(A[k]))o[k]=A[k].map(function(v,j){return lerp(v,B[k][j],t);});
+      else o[k]=lerp(A[k],B[k],t);
+    }
+    return o;
+  }
+
+  var W=1,H=1,fit=1,lineVW=8;
+  function resize(){
+    W=window.innerWidth;H=window.innerHeight;
+    renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();
+    fit=Math.max(1,Math.min(2.3,1.3/camera.aspect));
+    lineVW=2*Math.tan(16*Math.PI/180)*K[7].cam[2]*fit*camera.aspect;
+  }
+  window.addEventListener('resize',resize);resize();
+
+  var target=0,cur=0,mx=0,my=0,tmx=0,tmy=0;
+  function onScroll(){target=Math.max(0,Math.min(N-1,window.scrollY/H));}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  window.addEventListener('pointermove',function(e){tmx=e.clientX/W*2-1;tmy=e.clientY/H*2-1;});
+
+  var dots=document.getElementById('dots');
+  for(var d=0;d<N;d++){(function(d){var b=document.createElement('button');b.setAttribute('aria-label','Section '+(d+1));
+    b.onclick=function(){window.scrollTo({top:d*H,behavior:'smooth'});};dots.appendChild(b);})(d);}
+  var dotEls=dots.children,secEls=document.querySelectorAll('[data-i]'),bgc=document.getElementById('bgcolor'),hint=document.getElementById('hint'),loaderShown=true;
+
+  var clock=new THREE.Clock(),camLook=new THREE.Vector3();
+  function tick(){
+    requestAnimationFrame(tick);
+    var dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;
+    cur+=(target-cur)*(1-Math.pow(.0009,dt));
+    mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
+    var f=sample(cur);
+
+    bgc.style.background='rgb('+f.bg.map(Math.round).join(',')+')';
+    pm2.opacity=f.pt*.8;points.visible=f.pt>.01;points.rotation.y=time*.05;points.rotation.z=Math.sin(time*.2)*.1;
+
+    var now=new Date(),sec=now.getSeconds()+now.getMilliseconds()/1000,mn=now.getMinutes()+sec/60,hr=(now.getHours()%12)+mn/60;
+    function hands(R){
+      setHand(R.hands['Hours_21'],hr/12*Math.PI*2);
+      setHand(R.hands['Minutes_26'],mn/60*Math.PI*2);
+      setHand(R.hands['Seconds.002_33'],sec/60*Math.PI*2);
+    }
+
+    if(ready){
+      var heroVis=1-f.ln,R=hero.root;
+      R.visible=heroVis>.01;
+      R.position.set(f.pos[0],f.pos[1]+Math.sin(time*.9)*.04*(1-f.ex),f.pos[2]);
+      R.rotation.set(f.rot[0]+Math.cos(time*.4)*.03,f.rot[1]+Math.sin(time*.5)*.12*(1-f.ex)*(f.ln<.5?1:0),f.rot[2]);
+      R.scale.setScalar(Math.max(f.sc*heroVis,.0001));
+      explode(hero,f.ex);if(R.visible)hands(hero);
+
+      var sp=lineVW*.235,ls=Math.min(sp*.37,.95)*f.ln;
+      for(var i=0;i<4;i++){var L=lineup[i],LR=L.root;LR.visible=f.ln>.01;
+        if(!LR.visible)continue;
+        LR.position.set((i-1.5)*sp,Math.sin(time*.8+i)*.06,0);
+        LR.rotation.set(.12,(i-1.5)*-.22+Math.sin(time*.5+i)*.1,0);
+        LR.scale.setScalar(Math.max(ls,.0001));hands(L);}
+      if(loaderShown){loaderShown=false;document.getElementById('loader').className='done';}
+    }
+
+    camera.position.set(f.cam[0]+mx*.45,f.cam[1]-my*.3,f.cam[2]*fit);
+    camLook.set(f.look[0],f.look[1],f.look[2]);camera.lookAt(camLook);
+    renderer.render(scene,camera);
+
+    for(var k=0;k<secEls.length;k++){var el=secEls[k],ii=+el.getAttribute('data-i'),o=Math.max(0,1-Math.abs(cur-ii)*2.2);
+      el.style.opacity=o;el.style.visibility=o>.01?'visible':'hidden';
+      var ty=((ii-cur)*70).toFixed(1);
+      if(el.classList.contains('s6'))el.style.transform='translate3d(0,calc(-50% + '+ty+'px),0)';
+      else el.style.transform=(el.classList.contains('g5')||el.classList.contains('g7')?'translate(-50%,-50%) ':'')+'translate3d(0,'+ty+'px,0)';}
+    var near=Math.round(cur);
+    for(var n=0;n<dotEls.length;n++)dotEls[n].className=n===near?'on':'';
+    hint.style.opacity=cur<.4?1:0;
+  }
+  tick();
+})();
+</script>
+
+</body>
+</html>
